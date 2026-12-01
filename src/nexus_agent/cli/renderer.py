@@ -21,7 +21,6 @@ import os
 import random
 import re
 import shutil
-import subprocess
 import sys
 import threading
 import time
@@ -1897,34 +1896,50 @@ class NexusTerminalRenderer:
         session_added: int = 0,
         session_removed: int = 0,
     ):
-        """Display a simple greeting panel - no system status/CPU/GPU/RAM.
+        """Display a compact welcome panel with the active model and workspace.
 
-        This replaces the detailed resource monitor display with a clean
-        greeting showing model and workspace info only.
+        Resource telemetry is intentionally omitted from this introductory
+        panel. Runtime status and usage remain available through their
+        dedicated views rather than competing with the initial greeting.
         """
         try:
-            width = shutil.get_terminal_size().columns
+            terminal_width = shutil.get_terminal_size().columns
         except (OSError, ValueError):
-            width = 80
+            terminal_width = 80
 
-        # Simple greeting panel - no system status or resource info
+        box_width = max(18, min(70, terminal_width - 5))
+        inner_width = box_width - 2
+
+        def format_line(value: str, centered: bool = False) -> str:
+            visible = truncate_visual(value, inner_width)
+            padding = max(0, inner_width - visual_len(visible))
+            if centered:
+                left_padding = padding // 2
+                visible = (" " * left_padding) + visible + (" " * (padding - left_padding))
+            else:
+                visible += " " * padding
+            return f"│{visible}│"
+
         lines = [
-            "╭─ NexusAgent ────────╮",
-            "│   Welcome to Nexus!   │",
-            "│  LLM-powered coding agent   │",
-            "╰─────────────────────╯",
+            "┌" + ("─" * box_width) + "┐",
+            format_line("Welcome to NexusAgent", centered=True),
+            format_line(f"Model: {model_name}"),
+            format_line(f"Workspace: {workspace}"),
+            format_line(f"Version: {version}  Provider: {provider}"),
+            "└" + ("─" * box_width) + "┘",
         ]
 
-        panel_h = len(lines)
+        panel_height = len(lines)
         batch = []
-        for i in range(panel_h):
-            batch.append(f"\033[{i + 1};1H\033[2K")
-        for i, line in enumerate(lines):
-            batch.append(f"\033[{i + 1};1H{line}")
-        batch.append(f"\033[{panel_h + 1};1H")
+        for row in range(panel_height):
+            batch.append(f"\033[{row + 1};1H\033[2K")
+        for row, line in enumerate(lines):
+            batch.append(f"\033[{row + 1};1H{line}")
+        batch.append(f"\033[{panel_height + 1};1H")
         sys.stdout.write("".join(batch))
         sys.stdout.flush()
-        self._welcome_height = panel_h
+
+        self._welcome_height = panel_height
         self._setup_scroll_region(self._welcome_height)
         self._welcome_params = dict(
             model_name=model_name,
@@ -1933,16 +1948,14 @@ class NexusTerminalRenderer:
             provider=provider,
             context_size=context_size,
             model_status=model_status,
-            resource_info="",  # Explicitly empty - no system status displayed
+            resource_info="",
             tokens=tokens,
             metrics=metrics,
             active_agents=active_agents,
             session_added=session_added,
             session_removed=session_removed,
         )
-        # Explicitly do not subscribe to resource monitor
         self._resource_monitor = None
-        return
 
     def update_size(self):
         self._update_size()
