@@ -25,7 +25,7 @@ It supports:
 
 The active development version is **0.3.0-alpha.5**. This is an unreleased prerelease and is not a stable API commitment.
 
-> **License status:** MIT is still declared in package metadata, but the repository has no root `LICENSE` file. Treat the licence status as unresolved; do not assume that the metadata badge alone grants rights to use, modify, redistribute, or contribute code. See [licensing status](docs/LICENSING_STATUS.md).
+> **License status:** No project licence has been selected or published. The previous MIT badge and package metadata claim have been removed because no root licence text exists. Treat rights to use, modify, redistribute, and contribute redistributable material as unresolved. See [licensing status](docs/LICENSING_STATUS.md).
 
 ---
 
@@ -613,7 +613,7 @@ Security-sensitive capabilities should be explicitly reviewed before enabling au
 
 ## License
 
-NexusAgent is released under the MIT License. See [LICENSE](LICENSE).
+No project licence has been selected or published. This repository does not currently grant a general open-source permission to use, modify, or redistribute the project. Do not submit code, documentation, assets, or datasets intended for redistribution until the owner has approved and published licensing and contributor terms. See [licensing status](docs/LICENSING_STATUS.md).
 
 
 ## Authoritative product direction (2026-10-13)
