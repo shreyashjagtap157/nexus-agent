@@ -1,6 +1,6 @@
 # NexusAgent
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![License status: unresolved](https://img.shields.io/badge/license-status%20unresolved-lightgrey.svg)](docs/LICENSING_STATUS.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/ci.yml)
 [![Security](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/security.yml/badge.svg)](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/security.yml)
@@ -24,6 +24,8 @@ It supports:
 - scoped persistent memory and explicit runtime storage boundaries
 
 The active development version is **0.3.0-alpha.5**. This is an unreleased prerelease and is not a stable API commitment.
+
+> **License status:** MIT is still declared in package metadata, but the repository has no root `LICENSE` file. Treat the licence status as unresolved; do not assume that the metadata badge alone grants rights to use, modify, redistribute, or contribute code. See [licensing status](docs/LICENSING_STATUS.md).
 
 ---
 
