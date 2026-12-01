@@ -4,6 +4,16 @@
 
 ---
 
+## Current contribution gate (1 December 2026)
+
+**Licensing is unresolved.** The README and package metadata previously declared MIT, but the repository has no root `LICENSE` file. See [LICENSING_STATUS.md](LICENSING_STATUS.md). Until the project owner publishes an approved root licence and aligns package metadata, this guide is informational only: please do not submit code, documentation, assets, datasets, or other materials on the assumption that they will be accepted or redistributed under MIT. Issue reports and independently authored architecture feedback are welcome.
+
+**AI-assisted work must be disclosed.** For any future contribution after licensing is resolved, identify the tools/models used, the parts they assisted with, the checks performed by the human contributor, and the exact tests/builds run. Contributors remain responsible for provenance, correctness, security, dependency rights, and every submitted line. Do not submit unreviewed bulk-generated changes or fabricated validation evidence.
+
+**Repository readiness is not release qualification.** A green workflow on one commit/platform is evidence for that workflow only. Include exact commit IDs, environment details, test commands, results, known limitations, and any skipped tests in a contribution.
+
+---
+
 ## Getting Started
 
 ### Prerequisites
