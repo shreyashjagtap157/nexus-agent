@@ -1,6 +1,6 @@
 # NexusAgent
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![License status: unresolved](https://img.shields.io/badge/license-status%20unresolved-lightgrey.svg)](docs/LICENSING_STATUS.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/ci.yml)
 [![Security](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/security.yml/badge.svg)](https://github.com/shreyashjagtap157/nexus-agent/actions/workflows/security.yml)
@@ -24,6 +24,8 @@ It supports:
 - scoped persistent memory and explicit runtime storage boundaries
 
 The active development version is **0.3.0-alpha.5**. This is an unreleased prerelease and is not a stable API commitment.
+
+> **License status:** No project licence has been selected or published. The previous MIT badge and package metadata claim have been removed because no root licence text exists. Treat rights to use, modify, redistribute, and contribute redistributable material as unresolved. See [licensing status](docs/LICENSING_STATUS.md).
 
 ---
 
@@ -611,7 +613,7 @@ Security-sensitive capabilities should be explicitly reviewed before enabling au
 
 ## License
 
-NexusAgent is released under the MIT License. See [LICENSE](LICENSE).
+No project licence has been selected or published. This repository does not currently grant a general open-source permission to use, modify, or redistribute the project. Do not submit code, documentation, assets, or datasets intended for redistribution until the owner has approved and published licensing and contributor terms. See [licensing status](docs/LICENSING_STATUS.md).
 
 
 ## Authoritative product direction (2026-10-13)

@@ -21,7 +21,6 @@ import os
 import random
 import re
 import shutil
-import subprocess
 import sys
 import threading
 import time
@@ -1897,34 +1896,50 @@ class NexusTerminalRenderer:
         session_added: int = 0,
         session_removed: int = 0,
     ):
-        """Display a simple greeting panel - no system status/CPU/GPU/RAM.
+        """Display a compact welcome panel with the active model and workspace.
 
-        This replaces the detailed resource monitor display with a clean
-        greeting showing model and workspace info only.
+        Resource telemetry is intentionally omitted from this introductory
+        panel. Runtime status and usage remain available through their
+        dedicated views rather than competing with the initial greeting.
         """
         try:
-            width = shutil.get_terminal_size().columns
+            terminal_width = shutil.get_terminal_size().columns
         except (OSError, ValueError):
-            width = 80
+            terminal_width = 80
 
-        # Simple greeting panel - no system status or resource info
+        box_width = max(18, min(70, terminal_width - 5))
+        inner_width = box_width - 2
+
+        def format_line(value: str, centered: bool = False) -> str:
+            visible = truncate_visual(value, inner_width)
+            padding = max(0, inner_width - visual_len(visible))
+            if centered:
+                left_padding = padding // 2
+                visible = (" " * left_padding) + visible + (" " * (padding - left_padding))
+            else:
+                visible += " " * padding
+            return f"│{visible}│"
+
         lines = [
-            "╭─ NexusAgent ────────╮",
-            "│   Welcome to Nexus!   │",
-            "│  LLM-powered coding agent   │",
-            "╰─────────────────────╯",
+            "┌" + ("─" * box_width) + "┐",
+            format_line("Welcome to NexusAgent", centered=True),
+            format_line(f"Model: {model_name}"),
+            format_line(f"Workspace: {workspace}"),
+            format_line(f"Version: {version}  Provider: {provider}"),
+            "└" + ("─" * box_width) + "┘",
         ]
 
-        panel_h = len(lines)
+        panel_height = len(lines)
         batch = []
-        for i in range(panel_h):
-            batch.append(f"\033[{i + 1};1H\033[2K")
-        for i, line in enumerate(lines):
-            batch.append(f"\033[{i + 1};1H{line}")
-        batch.append(f"\033[{panel_h + 1};1H")
+        for row in range(panel_height):
+            batch.append(f"\033[{row + 1};1H\033[2K")
+        for row, line in enumerate(lines):
+            batch.append(f"\033[{row + 1};1H{line}")
+        batch.append(f"\033[{panel_height + 1};1H")
         sys.stdout.write("".join(batch))
         sys.stdout.flush()
-        self._welcome_height = panel_h
+
+        self._welcome_height = panel_height
         self._setup_scroll_region(self._welcome_height)
         self._welcome_params = dict(
             model_name=model_name,
@@ -1933,168 +1948,14 @@ class NexusTerminalRenderer:
             provider=provider,
             context_size=context_size,
             model_status=model_status,
-            resource_info="",  # Explicitly empty - no system status displayed
+            resource_info="",
             tokens=tokens,
             metrics=metrics,
             active_agents=active_agents,
             session_added=session_added,
             session_removed=session_removed,
         )
-        # Explicitly do not subscribe to resource monitor
         self._resource_monitor = None
-        return
-            self._resource_monitor = mon
-            mon.subscribe()  # panel is visible — sample every second
-            snap = mon.snapshot()
-            cpu_percent = snap.cpu_percent
-            cpu_threads = snap.cpu_threads
-            mem_str = snap.ram_str
-            gpu_percent = snap.gpu_percent
-            vram_str = snap.vram_str
-        except (ImportError, OSError, RuntimeError, ValueError):
-            self._resource_monitor = None
-            try:
-                import psutil  # type: ignore
-
-                cpu_percent = psutil.cpu_percent(interval=None) or 0.0
-                if cpu_percent == 0.0:
-                    cpu_percent = 5.0
-                vm = psutil.virtual_memory()
-                mem_str = f"{vm.used / (1024**3):.1f}G/{vm.total / (1024**3):.0f}G"
-            except (ImportError, OSError, ValueError):
-                pass
-        if metrics and "threads" in metrics:
-            cpu_threads = metrics["threads"]
-
-        # 2. Session diff totals — prefer the in-memory counters; fall back
-        #    to a git snapshot only as a last resort. The renderer's caller
-        #    passes session_added/removed when it has them, which keeps the
-        #    display live-updating as requests change.
-        added = session_added
-        deleted = session_removed
-        if not added and not deleted:
-            try:
-                res = subprocess.run(
-                    ["git", "diff", "--numstat"],
-                    cwd=workspace,
-                    capture_output=True,
-                    text=True,
-                    timeout=2,
-                )
-                if res.returncode == 0:
-                    added, deleted = 0, 0
-                    for line in res.stdout.splitlines():
-                        parts = line.split()
-                        if len(parts) >= 3 and parts[0].isdigit() and parts[1].isdigit():
-                            added += int(parts[0])
-                            deleted += int(parts[1])
-            except (OSError, subprocess.TimeoutExpired, ValueError):
-                pass
-        delta_lines = f"+{added}/-{deleted}"
-
-        # 3. Setup tokens
-        tokens_in = tokens.total_input if tokens and hasattr(tokens, "total_input") else 0
-        tokens_out = tokens.total_output if tokens and hasattr(tokens, "total_output") else 0
-        context_used = tokens.total if tokens and hasattr(tokens, "total") else 0
-        context_limit = context_size
-
-        # 4. Formatter layout
-        if width < 75:
-            box_width = 55
-            left_col_w = 33
-            right_col_w = 18
-        else:
-            box_width = 70
-            left_col_w = 45
-            right_col_w = 21
-
-        def format_dashboard_line(left: str, right: str = "") -> str:
-            left_plain = strip_markup(_ANSI_RE.sub("", left))
-            right_plain = strip_markup(_ANSI_RE.sub("", right))
-
-            if not right:
-                pad = box_width - visual_len(left_plain)
-                return f"│{left}{' ' * pad}│"
-            else:
-                left_pad = left_col_w - visual_len(left_plain)
-                right_pad = right_col_w - visual_len(right_plain)
-                return f"│{left}{' ' * left_pad} ║ {right}{' ' * right_pad}│"
-
-        # 5. Build dashboard details
-        model_d = truncate_visual(model_name, 20)
-
-        # Colors
-        hex_to_ansi(self.theme.accent_primary)
-        reset = "\033[0m"
-        hex_to_ansi(self.theme.accent_warning)
-        m_color = "\033[38;2;180;80;220m"
-
-        left_1 = f" 🦄 NexusAgent      Model: {m_color}{model_d}{reset}"
-        right_1 = f"Mem: {mem_str}"
-
-        # ↓/↑ spec glyphs for session totals
-        left_2 = f"  CPU: {cpu_threads}t {cpu_percent:.0f}%    GPU: {gpu_percent}%"
-        right_2 = f"Context: {context_used}/{context_limit}"
-
-        left_3 = f"  Tokens ↓{tokens_in:<6} ↑{tokens_out}"
-        right_3 = f"ΔLines: {delta_lines}"
-
-        left_4 = f"  Processes (agents): {active_agents}"
-        right_4 = ""
-        if vram_str:
-            left_4 = f"{left_4}    VRAM: {vram_str}"
-
-        # Draw box
-        lines = [
-            "┌" + "─" * box_width + "┐",
-            format_dashboard_line(left_1, right_1),
-            format_dashboard_line(left_2, right_2),
-            format_dashboard_line(left_3, right_3),
-            format_dashboard_line(left_4, right_4),
-            "└" + "─" * box_width + "┘",
-        ]
-
-        panel_h = len(lines)
-        batch = []
-        if self._scroll_region_set:
-            batch.append("\033[s")  # Save cursor position if scroll region is active
-
-        for i in range(panel_h):
-            batch.append(f"\033[{i + 1};1H\033[2K")
-        for i, line in enumerate(lines):
-            batch.append(f"\033[{i + 1};1H{line}")
-
-        if self._scroll_region_set:
-            batch.append("\033[u")  # Restore cursor position
-        else:
-            batch.append(f"\033[{panel_h + 1};1H")  # Move cursor to top of scroll region
-
-        sys.stdout.write("".join(batch))
-        sys.stdout.flush()
-
-        self._welcome_height = panel_h
-        if not self._scroll_region_set:
-            self._setup_scroll_region(self._welcome_height)
-
-        self.transcript.add_block("system", content=f"NexusAgent v{version}")
-        self.transcript.add_block("system", content=f"Model: {model_name}")
-        self.transcript.add_block("system", content=f"Working directory: {workspace}")
-
-        # Store params for rebuild on resize/clear
-        self._welcome_params = dict(
-            model_name=model_name,
-            workspace=workspace,
-            version=version,
-            provider=provider,
-            context_size=context_size,
-            model_status=model_status,
-            resource_info=resource_info,
-            tokens=tokens,
-            metrics=metrics,
-            active_agents=active_agents,
-            session_added=session_added,
-            session_removed=session_removed,
-        )
 
     def update_size(self):
         self._update_size()

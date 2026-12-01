@@ -7,7 +7,6 @@ name = "nexus-agent"
 version = "0.3.0-alpha.5"
 description = "Local multi-agent development and research workbench with CLI, TUI and web interfaces"
 readme = "README.md"
-license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [
     {name = "NexusAgent Contributors"}
@@ -16,7 +15,6 @@ keywords = ["llm", "agent", "coding", "offline", "cli", "gui"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -46,7 +44,8 @@ dependencies = [
     "tree-sitter>=0.22.0",
     "psutil>=5.9.0",
     "platformdirs>=4.0.0",
-    "filelock>=4.0.12,<4.1",
+    "filelock>=4.2.1,<5; python_version >= '3.11'",
+    "filelock>=3.19.1,<3.20.4; python_version < '3.11'",
 ]
 
 [project.optional-dependencies]

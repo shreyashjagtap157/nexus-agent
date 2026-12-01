@@ -20,23 +20,12 @@ class TestTuiRebuildFeatures(unittest.TestCase):
         self.tokens.context_window = 8192
         self.metrics = {"threads": 4}
 
-    def test_welcome_dashboard_rendering_wide(self):
-        """Assert that the dashboard renders correctly on a normal (wide) screen."""
+    def test_welcome_greeting_displays_model_and_workspace_wide(self):
+        """The compact welcome panel identifies the active model and workspace."""
         stdout_mock = MagicMock()
-        # Mock ResourceMonitor so it doesn't bypass psutil patches
-        mock_mon = MagicMock()
-        mock_mon.snapshot.return_value = MagicMock(
-            cpu_percent=12.5, cpu_threads=4,
-            ram_str="4.0G/16G", gpu_percent=35, vram_str="",
-        )
-        with patch("sys.stdout.write", stdout_mock), \
-             patch("shutil.get_terminal_size", return_value=MagicMock(columns=80, lines=24)), \
-             patch("nexus_agent.cli.resource_monitor.ResourceMonitor.get", return_value=mock_mon), \
-             patch("subprocess.run") as mock_run:
-
-            # Mock git diff
-            mock_run.return_value = MagicMock(returncode=0, stdout="12\t5\tfile1.py\n2\t1\tfile2.py\n")
-
+        with patch("sys.stdout.write", stdout_mock), patch(
+            "shutil.get_terminal_size", return_value=MagicMock(columns=80, lines=24)
+        ):
             self.renderer.welcome(
                 model_name="Llama-3-8B-Q4",
                 workspace="/mock/workspace",
@@ -45,39 +34,28 @@ class TestTuiRebuildFeatures(unittest.TestCase):
                 context_size=8192,
                 tokens=self.tokens,
                 metrics=self.metrics,
-                active_agents=2
+                active_agents=2,
             )
 
-            # Retrieve the calls to sys.stdout.write
-            written_data = "".join(call[0][0] for call in stdout_mock.call_args_list)
+        written_data = "".join(call[0][0] for call in stdout_mock.call_args_list)
+        for expected in (
+            "Welcome to NexusAgent",
+            "Model: Llama-3-8B-Q4",
+            "Workspace: /mock/workspace",
+            "Version: 1.0.0",
+            "Provider: local",
+        ):
+            self.assertIn(expected, written_data)
+        for omitted in ("CPU:", "GPU:", "Mem:", "Context:", "Tokens", "ΔLines:", "Processes"):
+            self.assertNotIn(omitted, written_data)
+        self.assertIsNone(self.renderer._resource_monitor)
 
-            # Ensure model name, CPU/GPU stats, RAM stats, token IO, context, git diff and processes are present
-            self.assertIn("Llama-3-8B-Q4", written_data)
-            self.assertIn("Mem: 4.0G/16G", written_data)
-            self.assertIn("CPU: 4t", written_data)
-            self.assertIn("GPU: 35%", written_data)
-            self.assertIn("Context: 200/8192", written_data)
-            self.assertIn("Tokens ↓120", written_data)
-            self.assertIn("↑80", written_data)
-            self.assertIn("ΔLines: +14/-6", written_data)
-            self.assertIn("Processes (agents): 2", written_data)
-
-    def test_welcome_dashboard_rendering_narrow(self):
-        """Assert that the dashboard scales down to 55 cols on a narrow screen."""
+    def test_welcome_greeting_truncates_long_fields_on_narrow_terminal(self):
+        """The compact greeting fits a narrow terminal without losing its labels."""
         stdout_mock = MagicMock()
-        # Mock ResourceMonitor so it doesn't bypass psutil patches
-        mock_mon = MagicMock()
-        mock_mon.snapshot.return_value = MagicMock(
-            cpu_percent=5.0, cpu_threads=8,
-            ram_str="2.0G/8G", gpu_percent=0, vram_str="",
-        )
-        with patch("sys.stdout.write", stdout_mock), \
-             patch("shutil.get_terminal_size", return_value=MagicMock(columns=60, lines=24)), \
-             patch("nexus_agent.cli.resource_monitor.ResourceMonitor.get", return_value=mock_mon), \
-             patch("subprocess.run") as mock_run:
-
-            mock_run.return_value = MagicMock(returncode=0, stdout="0\t0\tfile.py\n")
-
+        with patch("sys.stdout.write", stdout_mock), patch(
+            "shutil.get_terminal_size", return_value=MagicMock(columns=60, lines=24)
+        ):
             self.renderer.welcome(
                 model_name="Nemotron-4B",
                 workspace="/mock/workspace",
@@ -86,19 +64,15 @@ class TestTuiRebuildFeatures(unittest.TestCase):
                 context_size=4096,
                 tokens=self.tokens,
                 metrics=self.metrics,
-                active_agents=0
             )
 
-            written_data = "".join(call[0][0] for call in stdout_mock.call_args_list)
-
-            self.assertIn("Nemotron-4B", written_data)
-            self.assertIn("GPU: 0%", written_data)
-            self.assertIn("ΔLines: +0/-0", written_data)
-            self.assertIn("Processes (agents): 0", written_data)
-            self.assertIn("CPU: 4t", written_data)
-
-            # Confirm box dimensions: lines should start with ┌ and have 55 ─ characters
-            self.assertIn("┌" + "─" * 55 + "┐", written_data)
+        written_data = "".join(call[0][0] for call in stdout_mock.call_args_list)
+        self.assertIn("Nemotron-4B", written_data)
+        self.assertIn("Workspace: /mock/workspace", written_data)
+        self.assertIn("┌" + ("─" * 55) + "┐", written_data)
+        self.assertNotIn("CPU:", written_data)
+        self.assertNotIn("GPU:", written_data)
+        self.assertIsNone(self.renderer._resource_monitor)
 
     def test_tools_command_cli_action(self):
         """Verify the CLI invocation of the /tools command enables/disables tools."""
