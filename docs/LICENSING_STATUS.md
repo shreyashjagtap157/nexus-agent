@@ -2,7 +2,7 @@
 
 **Status as reviewed: 1 December 2026 — unresolved.**
 
-The README currently advertised MIT and `pyproject.toml` declares `license = {text = "MIT"}`, but this repository has no root `LICENSE`, `COPYING`, or other licence-text file. Package metadata and a badge are not a substitute for the complete licence grant.
+The README and `pyproject.toml` previously advertised MIT, but this repository has no root `LICENSE`, `COPYING`, or other licence-text file. The collaboration-readiness PR removes the unsupported MIT badge, README grant statements, package licence field and MIT classifier. No replacement licence has been selected or published.
 
 Until the copyright holder records and publishes the approved licence text:
 - Do not describe the repository as OSI-licensed or claim that users have permission to use, modify, redistribute, or commercially exploit the source.
