@@ -7,7 +7,6 @@ name = "nexus-agent"
 version = "0.3.0-alpha.5"
 description = "Local multi-agent development and research workbench with CLI, TUI and web interfaces"
 readme = "README.md"
-license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [
     {name = "NexusAgent Contributors"}
@@ -16,7 +15,6 @@ keywords = ["llm", "agent", "coding", "offline", "cli", "gui"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
