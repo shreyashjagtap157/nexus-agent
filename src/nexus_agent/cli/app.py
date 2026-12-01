@@ -80,6 +80,7 @@ class NexusApp(
         # Reset ResourceMonitor singleton to ensure fresh state (greeting mode)
         try:
             from nexus_agent.cli.resource_monitor import ResourceMonitor
+
             if ResourceMonitor._instance is not None:
                 ResourceMonitor._instance._stop.set()
                 ResourceMonitor._instance = None
@@ -151,6 +152,7 @@ class NexusApp(
             # Reset ResourceMonitor singleton to ensure fresh state
             try:
                 from nexus_agent.cli.resource_monitor import ResourceMonitor
+
                 if ResourceMonitor._instance is not None:
                     ResourceMonitor._instance._stop.set()
                     ResourceMonitor._instance = None
